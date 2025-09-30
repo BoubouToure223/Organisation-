@@ -1,0 +1,137 @@
+<!-- Header -->
+<header class="main-header">
+  <div class="header-left">
+    <h1 id="page-title">Transfert & Paiements</h1>
+    <p id="page-subtitle">Gérez les paiements reçus et les demandes de transfert</p>
+  </div>
+  <div class="header-right">
+    <div class="user-profile">
+      <div class="user-avatar">MD</div>
+      <div class="user-info">
+        <div class="user-name">Marie Diallo</div>
+        <div class="user-org">Organisation Les Lauriers</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Contenu principal -->
+<div class="content-area">
+  <!-- Section Transfert & Paiements -->
+  <section id="payments-section" class="content-section active">
+    <!-- Statistiques des paiements -->
+    <div class="payments-stats">
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <i class="fas fa-dollar-sign"></i>
+        </div>
+        <div class="stat-content">
+          <h3>300000 FCFA</h3>
+          <p>Paiements reçus</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <i class="fas fa-chart-line"></i>
+        </div>
+        <div class="stat-content">
+          <h3>15</h3>
+          <p>Transactions dans ce mois</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">
+          <i class="fas fa-sync-alt"></i>
+        </div>
+        <div class="stat-content">
+          <h3>1</h3>
+          <p>Transfert en demande</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtres des paiements -->
+    <div class="section-header">
+      <div class="section-filters">
+        <button class="filter-btn" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">Tous</button>
+        <button class="filter-btn" [class.active]="activeFilter === 'payment'" (click)="setFilter('payment')">Paiements</button>
+        <button class="filter-btn" [class.active]="activeFilter === 'transfer_requested'" (click)="setFilter('transfer_requested')">Transferts demandés</button>
+      </div>
+      <button id="new-transfer-btn" class="btn btn-primary" (click)="openTransferModal()">
+        <i class="fas fa-plus"></i>
+        Nouvelle demande
+      </button>
+    </div>
+
+    <!-- Historique des paiements -->
+    <div class="card">
+      <div class="card-header">
+        <h3><i class="fas fa-history"></i> Historique des paiements et transfert</h3>
+      </div>
+      <div class="card-content">
+        <div id="payments-list" class="payments-list">
+          <div class="list-item" *ngFor="let payment of filteredPayments">
+            <div class="list-item-icon">
+              <i [class]="payment.icon"></i>
+            </div>
+            <div class="list-item-content">
+              <h4 class="list-item-title">{{ payment.title }}</h4>
+              <p class="list-item-subtitle">{{ payment.subtitle }}</p>
+              <p class="list-item-meta">{{ payment.meta }}</p>
+            </div>
+            <div class="list-item-amount">
+              <div>{{ payment.amount }}</div>
+              <div class="list-item-date">{{ payment.date }}</div>
+              <span class="list-item-status transfer" *ngIf="payment.status">{{ payment.status }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Modal Demande de Transfert -->
+<div id="transfer-modal" class="modal" [class.active]="isTransferModalOpen">
+  <div class="modal-content large">
+    <div class="modal-header">
+      <h2>Demande de Transfert de Fonds</h2>
+      <button class="modal-close" (click)="closeTransferModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form #transferForm="ngForm" (ngSubmit)="submitTransferForm()" class="modal-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="current-child">Enfant actuel *</label>
+            <select id="current-child" [(ngModel)]="transferData.currentChild" name="current-child" required>
+              <option value="">Sélectionner l'enfant...</option>
+              <option value="Aminata Diallo">Aminata Diallo</option>
+              <option value="Mamadou Koné">Mamadou Koné</option>
+              <option value="Fatou Sow">Fatou Sow</option>
+              <option value="Ibrahim Traoré">Ibrahim Traoré</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="transfer-reason">Motif du transfert *</label>
+            <select id="transfer-reason" [(ngModel)]="transferData.reason" name="transfer-reason" required>
+              <option value="">Choisir le motif...</option>
+              <option value="objectif-atteint">Objectifs atteints</option>
+              <option value="abandon">Abandon de l'enfant</option>
+              <option value="demenagement">Déménagement</option>
+              <option value="autre">Autre raison</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="transfer-justification">Justification détaillée *</label>
+          <textarea id="transfer-justification" rows="4" [(ngModel)]="transferData.justification" name="transfer-justification" required
+                    placeholder="Expliquez en détail les raisons de cette demande de transfert..." minlength="20"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary modal-cancel" (click)="closeTransferModal()">Annuler</button>
+          <button type="submit" class="btn btn-primary" [disabled]="transferForm.invalid">Envoyer la Demande</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

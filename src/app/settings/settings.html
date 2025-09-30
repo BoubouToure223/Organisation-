@@ -1,0 +1,187 @@
+<section id="settings-section" class="content-section active">
+  <div class="settings-layout">
+    <div class="settings-nav">
+      <div class="card">
+        <div class="card-content">
+          <nav class="settings-menu">
+            <button class="settings-menu-item" [class.active]="currentPanel === 'organization'" (click)="showPanel('organization')">
+              <i class="fas fa-building"></i>
+              <span>Organisation</span>
+            </button>
+            <button class="settings-menu-item" [class.active]="currentPanel === 'notifications'" (click)="showPanel('notifications')">
+              <i class="fas fa-bell"></i>
+              <span>Notifications</span>
+            </button>
+            <button class="settings-menu-item" [class.active]="currentPanel === 'account'" (click)="showPanel('account')">
+              <i class="fas fa-user"></i>
+              <span>Mon Compte</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-content">
+      <!-- Organisation -->
+      <div id="organization-settings" class="settings-panel" [class.active]="currentPanel === 'organization'">
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="fas fa-building"></i> Informations de l'Organisation</h3>
+            <p>Gérez les informations générales de votre organisation</p>
+          </div>
+          <div class="card-content">
+            <form class="settings-form" (ngSubmit)="saveSettings()">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Nom de l'organisation</label>
+                  <input type="text" [(ngModel)]="settings.organization" name="organization">
+                </div>
+             
+              </div>
+              <div class="form-group">
+                <label>Adresse complète</label>
+                <textarea rows="3" [(ngModel)]="settings.address" name="address"></textarea>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Téléphone</label>
+                  <input type="tel" [(ngModel)]="settings.phone" name="phone">
+                </div>
+                <div class="form-group">
+                  <label>Email officiel</label>
+                  <input type="email" [(ngModel)]="settings.email" name="email">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Directeur/Directrice</label>
+                <input type="text" [(ngModel)]="settings.director" name="director">
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-save"></i>
+                  Sauvegarder
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div id="notifications-settings" class="settings-panel" [class.active]="currentPanel === 'notifications'">
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="fas fa-bell"></i> Configuration des Notifications</h3>
+            <p>Personnalisez vos préférences de notification</p>
+          </div>
+          <div class="card-content">
+            <div class="notification-settings">
+              <div class="notification-item">
+                <div class="notification-info">
+                  <h4>Nouveaux parrainages</h4>
+                  <p>Recevoir une notification lors d'un nouveau parrainage</p>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" [(ngModel)]="settings.notifications.sponsorships" name="notif_sponsorships">
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="notification-item">
+                <div class="notification-info">
+                  <h4>Paiements reçus</h4>
+                  <p>Notification lors de la réception d'un paiement</p>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" [(ngModel)]="settings.notifications.payments" name="notif_payments">
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="notification-item">
+                <div class="notification-info">
+                  <h4>Rapports à envoyer</h4>
+                  <p>Rappel pour l'envoi des rapports mensuels</p>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" [(ngModel)]="settings.notifications.reports" name="notif_reports">
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" (click)="saveSettings()">
+                <i class="fas fa-save"></i>
+                Sauvegarder
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mon Compte -->
+      <div id="account-settings" class="settings-panel" [class.active]="currentPanel === 'account'">
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="fas fa-user"></i> Mon Compte</h3>
+            <p>Gérez vos informations personnelles et sécurité</p>
+          </div>
+          <div class="card-content">
+            <div class="account-profile">
+              <div class="profile-avatar">ND</div>
+              <div class="profile-info">
+                <h3>{{ account.firstname }} {{ account.lastname }}</h3>
+                <p>{{ account.role }}</p>
+                <p class="email">{{ account.email }}</p>
+              </div>
+              <button class="btn btn-secondary">
+                <i class="fas fa-camera"></i>
+                Changer
+              </button>
+            </div>
+            
+            <form class="settings-form" (ngSubmit)="saveAccount()">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Prénom</label>
+                  <input type="text" [(ngModel)]="account.firstname" name="firstname">
+                </div>
+                <div class="form-group">
+                  <label>Nom</label>
+                  <input type="text" [(ngModel)]="account.lastname" name="lastname">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" [(ngModel)]="account.email" name="email">
+              </div>
+              <div class="form-group">
+                <label>Téléphone</label>
+                <input type="tel" [(ngModel)]="account.phone" name="phone">
+              </div>
+              
+              <div class="security-section">
+                <h4>Sécurité</h4>
+                <div class="security-actions">
+                  <button type="button" class="btn btn-secondary full-width" (click)="changePassword()">
+                    <i class="fas fa-lock"></i>
+                    Changer le mot de passe
+                  </button>
+                  <button type="button" class="btn btn-secondary full-width" (click)="toggleTwoFactorAuth()">
+                    <i class="fas fa-shield-alt"></i>
+                    Authentification à deux facteurs
+                  </button>
+                </div>
+              </div>
+              
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-save"></i>
+                  Sauvegarder
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

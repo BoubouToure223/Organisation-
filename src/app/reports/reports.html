@@ -1,0 +1,85 @@
+<section id="reports-section" class="content-section active">
+  <!-- Statistiques des rapports -->
+  <div class="reports-stats">
+    <div class="stat-card">
+      <div class="stat-icon blue">
+        <i class="fas fa-graduation-cap"></i>
+      </div>
+      <div class="stat-content">
+        <h3>{{ monthlyCount }}</h3>
+        <p>Rapports mensuels</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <i class="fas fa-chart-bar"></i>
+      </div>
+      <div class="stat-content">
+        <h3>{{ quarterlyCount }}</h3>
+        <p>Rapports trimestriels</p>
+      </div>
+    </div>
+    
+  </div>
+
+  <div class="section-header">
+    <div class="section-filters">
+      <button class="filter-btn" [class.active]="filter === 'all'" (click)="setFilter('all')">Tous</button>
+      <button class="filter-btn" [class.active]="filter === 'scolaire'" (click)="setFilter('scolaire')">Scolaires</button>
+      <button class="filter-btn" [class.active]="filter === 'financier'" (click)="setFilter('financier')">Financiers</button>
+    </div>
+    <button id="new-report-btn" class="btn btn-primary" (click)="generateReport()">
+      <i class="fas fa-plus"></i>
+      Nouveau rapport
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>Liste des rapports</h3>
+      <div class="card-actions">
+        <button id="filter-period-btn" class="btn btn-secondary">
+          <i class="fas fa-filter"></i>
+          Filtrer par période
+        </button>
+        <button id="download-all-btn" class="btn btn-secondary">
+          <i class="fas fa-download"></i>
+          Télécharger tout
+        </button>
+      </div>
+    </div>
+    <div class="card-content">
+      <div id="reports-list" class="reports-list">
+        <div class="list-item" *ngFor="let report of visibleReports">
+          <div class="list-item-icon">
+            <i class="fas" [ngClass]="{
+              'fa-graduation-cap': report.type.toLowerCase().includes('annuel') || report.type.toLowerCase().includes('scol'),
+              'fa-chart-bar': report.type.toLowerCase().includes('trimestr') || report.type.toLowerCase().includes('financ'),
+              'fa-file-alt': !(report.type.toLowerCase().includes('trimestr') || report.type.toLowerCase().includes('annuel'))
+            }"></i>
+          </div>
+          <div class="list-item-content">
+            <h4 class="list-item-title">{{ report.title }}</h4>
+            <p class="list-item-subtitle">Type: {{ report.type }}</p>
+            <p class="list-item-meta">{{ report.description }}</p>
+          </div>
+          <div class="list-item-amount">
+            <div class="list-item-date">{{ report.date }}</div>
+            <span class="list-item-status" [ngClass]="{
+              'success': report.status === 'Terminé',
+              'warning': report.status === 'En cours'
+            }">{{ report.status }}</span>
+          </div>
+          <div class="list-item-actions">
+            <button class="btn btn-secondary" title="Voir le rapport" (click)="downloadReport(report.id)">
+              <i class="fas fa-eye"></i>
+            </button>
+            <button class="btn btn-secondary" title="Télécharger" (click)="downloadReport(report.id)" [disabled]="report.status !== 'Terminé'">
+              <i class="fas fa-download"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

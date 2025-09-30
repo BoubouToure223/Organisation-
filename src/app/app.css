@@ -1,0 +1,220 @@
+/* Variables CSS */
+:root {
+  --sidebar-width: 280px;
+  --primary-color: #1e40af;
+  --primary-hover: #1d4ed8;
+  --text-white: #ffffff;
+  --text-gray: #6b7280;
+  --text-primary: #1f2937;
+  --text-secondary: #6b7280;
+  --text-muted: #9ca3af;
+  --bg-primary: #ffffff;
+  --bg-secondary: #f9fafb;
+  --bg-tertiary: #f3f4f6;
+  --border-color: #e5e7eb;
+  --border-hover: #d1d5db;
+  --success-color: #10b981;
+  --warning-color: #f59e0b;
+  --spacing-xs: 0.25rem;
+  --spacing-xxs: 0.125rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --header-height: 80px;
+}
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f8fafc;
+}
+
+/* ==========================
+   SIDEBAR
+   ========================== */
+.sidebar {
+  width: var(--sidebar-width);
+  background-color: var(--primary-color);
+  color: var(--text-white);
+  height: 100vh;
+  overflow-y: auto;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1000;
+}
+
+/* ----- HEADER ----- */
+.sidebar-header {
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.logo-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  background-color: #fbbf24;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-icon i {
+  font-size: 1.5rem;
+  color: var(--primary-color);
+}
+
+.sidebar-header h2 {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--text-white);
+}
+
+/* ----- MENU ----- */
+.sidebar-menu {
+  padding: var(--spacing-lg);
+}
+
+.menu-section {
+  margin-bottom: var(--spacing-xl);
+}
+
+.menu-category {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: var(--spacing-md);
+  padding: 0 var(--spacing-md);
+  letter-spacing: 0.05em;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  width: 100%;
+  padding: var(--spacing-md);
+  border: none;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: rgba(255,255,255,0.8);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: var(--spacing-xxs);
+  text-align: left;
+  text-decoration: none;
+}
+
+.menu-item:hover {
+  background-color: rgba(255,255,255,0.1);
+  color: var(--text-white);
+}
+
+.menu-item.active {
+  background-color: rgba(255,255,255,0.15);
+  color: var(--text-white);
+  border-left: 4px solid #fbbf24;
+}
+
+.menu-item i {
+  width: 1.25rem;
+  font-size: 1.25rem;
+}
+
+/* ==========================
+   MAIN CONTENT
+   ========================== */
+.main-content {
+  width: calc(100% - var(--sidebar-width));
+  margin-left: var(--sidebar-width);
+  padding: var(--spacing-xl);
+  min-height: 100vh;
+  background-color: #f8fafc;
+  overflow-x: auto;
+}
+
+/* ==========================
+   RESPONSIVE
+   ========================== */
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .main-content {
+    width: 100%;
+    margin-left: 0;
+    padding: var(--spacing-md);
+  }
+
+  .menu-toggle {
+    display: block;
+    position: fixed;
+    top: var(--spacing-md);
+    left: var(--spacing-md);
+    z-index: 1100;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    padding: var(--spacing-sm);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+}
+
+/* Toggle / helpers */
+.menu-toggle {
+  display: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================
+   PAGE COMPONENTS
+   ========================== */
+.dashboard-container,
+.reports-container,
+.settings-container {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Ensure all page content respects the layout */
+:host ::ng-deep .dashboard-container,
+:host ::ng-deep .reports-container,
+:host ::ng-deep .settings-container,
+:host ::ng-deep .payments-container,
+:host ::ng-deep .parrainages-container,
+:host ::ng-deep .enfant-container {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}

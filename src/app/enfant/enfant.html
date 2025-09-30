@@ -1,0 +1,86 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1 class="page-title">Enfants</h1>
+    <button class="btn btn-primary" (click)="openAddChildModal()">
+      <i class="fas fa-plus"></i>
+      Ajouter un enfant
+    </button>
+  </div>
+
+  <div class="page-content">
+    <div class="section-filters">
+      <button class="filter-btn" [class.active]="currentFilter === 'all'" (click)="setFilter('all')">Tous</button>
+      <button class="filter-btn" [class.active]="currentFilter === 'sponsored'" (click)="setFilter('sponsored')">Parrainés</button>
+      <button class="filter-btn" [class.active]="currentFilter === 'pending'" (click)="setFilter('pending')">En attente</button>
+    </div>
+
+  <div id="children-grid" class="children-grid">
+    <div class="child-card" *ngFor="let child of filteredChildren" [attr.data-child-id]="child.id" (click)="showChildDetails(child.id)">
+      <div class="child-card-header">
+        <div class="child-avatar">{{ child.name.charAt(0) }}</div>
+      </div>
+      <div class="child-card-content">
+        <h3 class="child-name">{{ child.name }}</h3>
+        <p class="child-details">{{ child.age }} ans • {{ child.grade }}</p>
+        <div class="child-card-footer">
+          <span class="child-status" [ngClass]="child.status">{{ child.status === 'sponsored' ? 'Parrainé' : 'En attente' }}</span>
+          <i class="fas fa-chevron-right child-arrow"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<div id="add-child-modal" class="modal" [class.active]="isAddChildModalOpen">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Ajouter un Enfant</h2>
+      <button class="modal-close" (click)="closeAddChildModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form #childForm="ngForm" (ngSubmit)="submitChildForm()" class="modal-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="child-name">Nom complet *</label>
+            <input type="text" id="child-name" [(ngModel)]="childFormData.name" name="child-name" required>
+          </div>
+          <div class="form-group">
+            <label for="child-age">Âge *</label>
+            <input type="number" id="child-age" [(ngModel)]="childFormData.age" name="child-age" min="3" max="18" required>
+          </div>
+          <div class="form-group">
+            <label for="child-grade">Classe *</label>
+            <select id="child-grade" [(ngModel)]="childFormData.grade" name="child-grade" required>
+              <option value="">Sélectionner...</option>
+              <option value="CP">CP</option>
+              <option value="CE1">CE1</option>
+              <option value="CE2">CE2</option>
+              <option value="CM1">CM1</option>
+              <option value="CM2">CM2</option>
+              <option value="6ème">6ème</option>
+              <option value="5ème">5ème</option>
+              <option value="4ème">4ème</option>
+              <option value="3ème">3ème</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="child-gender">Genre *</label>
+            <select id="child-gender" [(ngModel)]="childFormData.gender" name="child-gender" required>
+              <option value="">Sélectionner...</option>
+              <option value="Garçon">Garçon</option>
+              <option value="Fille">Fille</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label for="child-address">Adresse</label>
+            <textarea id="child-address" rows="2" [(ngModel)]="childFormData.address" name="child-address"></textarea>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary modal-cancel" (click)="closeAddChildModal()">Annuler</button>
+          <button type="submit" class="btn btn-primary" [disabled]="childForm.invalid">Ajouter l'enfant</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  </div>
+</div>
