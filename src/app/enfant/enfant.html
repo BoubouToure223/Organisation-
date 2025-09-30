@@ -14,73 +14,171 @@
       <button class="filter-btn" [class.active]="currentFilter === 'pending'" (click)="setFilter('pending')">En attente</button>
     </div>
 
-  <div id="children-grid" class="children-grid">
-    <div class="child-card" *ngFor="let child of filteredChildren" [attr.data-child-id]="child.id" (click)="showChildDetails(child.id)">
-      <div class="child-card-header">
-        <div class="child-avatar">{{ child.name.charAt(0) }}</div>
-      </div>
-      <div class="child-card-content">
-        <h3 class="child-name">{{ child.name }}</h3>
-        <p class="child-details">{{ child.age }} ans • {{ child.grade }}</p>
-        <div class="child-card-footer">
-          <span class="child-status" [ngClass]="child.status">{{ child.status === 'sponsored' ? 'Parrainé' : 'En attente' }}</span>
-          <i class="fas fa-chevron-right child-arrow"></i>
+    <div id="children-grid" class="children-grid">
+      <div class="child-card" *ngFor="let child of filteredChildren" [attr.data-child-id]="child.id" (click)="showChildDetails(child.id)">
+        <div class="child-card-header">
+          <div class="child-avatar">{{ child.name.charAt(0) }}</div>
+        </div>
+        <div class="child-card-content">
+          <h3 class="child-name">{{ child.name }}</h3>
+          <p class="child-details">{{ child.age }} ans • {{ child.grade }}</p>
+          <div class="child-card-footer">
+            <span class="child-status" [ngClass]="child.status">{{ child.status === 'sponsored' ? 'Parrainé' : 'En attente' }}</span>
+            <i class="fas fa-chevron-right child-arrow"></i>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-<div id="add-child-modal" class="modal" [class.active]="isAddChildModalOpen">
-  <div class="modal-content">
-    <div class="modal-header">
-      <h2>Ajouter un Enfant</h2>
-      <button class="modal-close" (click)="closeAddChildModal()">&times;</button>
-    </div>
-    <div class="modal-body">
-      <form #childForm="ngForm" (ngSubmit)="submitChildForm()" class="modal-form">
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="child-name">Nom complet *</label>
-            <input type="text" id="child-name" [(ngModel)]="childFormData.name" name="child-name" required>
-          </div>
-          <div class="form-group">
-            <label for="child-age">Âge *</label>
-            <input type="number" id="child-age" [(ngModel)]="childFormData.age" name="child-age" min="3" max="18" required>
-          </div>
-          <div class="form-group">
-            <label for="child-grade">Classe *</label>
-            <select id="child-grade" [(ngModel)]="childFormData.grade" name="child-grade" required>
-              <option value="">Sélectionner...</option>
-              <option value="CP">CP</option>
-              <option value="CE1">CE1</option>
-              <option value="CE2">CE2</option>
-              <option value="CM1">CM1</option>
-              <option value="CM2">CM2</option>
-              <option value="6ème">6ème</option>
-              <option value="5ème">5ème</option>
-              <option value="4ème">4ème</option>
-              <option value="3ème">3ème</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="child-gender">Genre *</label>
-            <select id="child-gender" [(ngModel)]="childFormData.gender" name="child-gender" required>
-              <option value="">Sélectionner...</option>
-              <option value="Garçon">Garçon</option>
-              <option value="Fille">Fille</option>
-            </select>
-          </div>
-          <div class="form-group full-width">
-            <label for="child-address">Adresse</label>
-            <textarea id="child-address" rows="2" [(ngModel)]="childFormData.address" name="child-address"></textarea>
-          </div>
+    <div id="add-child-modal" class="modal" [class.active]="isAddChildModalOpen">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Ajouter un Enfant</h2>
+          <button class="modal-close" (click)="closeAddChildModal()">&times;</button>
         </div>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-secondary modal-cancel" (click)="closeAddChildModal()">Annuler</button>
-          <button type="submit" class="btn btn-primary" [disabled]="childForm.invalid">Ajouter l'enfant</button>
+        <div class="modal-body">
+          <form [formGroup]="childForm" (ngSubmit)="submitChildForm()" class="modal-form">
+            <!-- Ajouter une photo -->
+            <section class="background-3">
+              <span>Ajouter une photo</span>
+              <img [src]="previewImage" [style.display]="previewImage ? 'block' : 'none'" alt="" id="preview" />
+              <input type="file" id="fileInput" accept="image/*" style="display:none;" (change)="onFileChange($event)" #fileInput />
+            </section>
+            <div style="text-align:center;">
+              <button type="button" class="button-4" (click)="fileInput.click()">Importer une image</button>
+            </div>
+
+            <!-- Infos perso -->
+            <h2>Informations Personnelles</h2>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="prenom">Prénom *</label>
+                <input type="text" id="prenom" formControlName="prenom" placeholder="Prénom de l'enfant" />
+                <div *ngIf="childForm.get('prenom')?.invalid && childForm.get('prenom')?.touched" class="error">
+                  Le prénom est requis.
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="nom">Nom *</label>
+                <input type="text" id="nom" formControlName="nom" placeholder="Nom de famille" />
+                <div *ngIf="childForm.get('nom')?.invalid && childForm.get('nom')?.touched" class="error">
+                  Le nom est requis.
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="dateNaissance">Date de naissance *</label>
+                <input type="date" id="dateNaissance" formControlName="dateNaissance" />
+                <div *ngIf="childForm.get('dateNaissance')?.invalid && childForm.get('dateNaissance')?.touched" class="error">
+                  La date de naissance est requise.
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="age">Âge *</label>
+                <input type="number" id="age" formControlName="age" min="0" max="18" />
+                <div *ngIf="childForm.get('age')?.invalid && childForm.get('age')?.touched" class="error">
+                  L'âge est requis et doit être entre 0 et 18.
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="genre">Genre *</label>
+                <select id="genre" formControlName="genre">
+                  <option value="masculin">Masculin</option>
+                  <option value="feminin">Féminin</option>
+                </select>
+                <div *ngIf="childForm.get('genre')?.invalid && childForm.get('genre')?.touched" class="error">
+                  Le genre est requis.
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="nationalite">Nationalité</label>
+                <input type="text" id="nationalite" formControlName="nationalite" />
+              </div>
+            </div>
+
+            <!-- Scolarité -->
+            <h2>Scolarité</h2>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="niveauScolaire">Niveau scolaire *</label>
+                <select id="niveauScolaire" formControlName="niveauScolaire">
+                  <option value="">Sélectionnez...</option>
+                  <option value="maternelle">Maternelle</option>
+                  <option value="primaire">Primaire</option>
+                  <option value="college">Second cycle</option>
+                  <option value="lycee">Lycée</option>
+                </select>
+                <div *ngIf="childForm.get('niveauScolaire')?.invalid && childForm.get('niveauScolaire')?.touched" class="error">
+                  Le niveau scolaire est requis.
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="ecole">École</label>
+                <input type="text" id="ecole" formControlName="ecole" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="classe">Classe</label>
+                <input type="text" id="classe" formControlName="classe" />
+              </div>
+            </div>
+
+            <!-- Situation familiale -->
+            <h2>Situation Familiale</h2>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="nomParent">Nom du parent/tuteur</label>
+                <input type="text" id="nomParent" formControlName="nomParent" />
+              </div>
+              <div class="form-field">
+                <label for="telephone">Téléphone</label>
+                <input type="tel" id="telephone" formControlName="telephone" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="email">Email</label>
+                <input type="email" id="email" formControlName="email" />
+              </div>
+              <div class="form-field">
+                <label for="situationFamiliale">Situation familiale</label>
+                <select id="situationFamiliale" formControlName="situationFamiliale">
+                  <option value="">Sélectionnez...</option>
+                  <option value="parents-maries">Parents mariés</option>
+                  <option value="parents-divorces">Parents divorcés</option>
+                  <option value="parent-unique">Parent unique</option>
+                  <option value="orphelin">Orphelin</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Besoins -->
+            <h2>Besoins et Parrainage</h2>
+            <fieldset>
+              <legend>Besoins spécifiques</legend>
+              <label><input type="checkbox" formArrayName="besoins" value="fournitures-scolaires" (change)="onBesoinsChange($event)" /> Fournitures scolaires</label><br/>
+              <label><input type="checkbox" formArrayName="besoins" value="uniforme" (change)="onBesoinsChange($event)" /> Uniforme</label><br/>
+              <label><input type="checkbox" formArrayName="besoins" value="aide-alimentaire" (change)="onBesoinsChange($event)" /> Aide alimentaire</label><br/>
+              <label><input type="checkbox" formArrayName="besoins" value="soins-medicaux" (change)="onBesoinsChange($event)" /> Soins médicaux</label><br/>
+              <label><input type="checkbox" formArrayName="besoins" value="frais-scolarite" (change)="onBesoinsChange($event)" /> Frais de scolarité</label>
+            </fieldset>
+            <div class="form-field">
+              <label for="montantParrainage">Montant du parrainage</label>
+              <input type="number" id="montantParrainage" formControlName="montantParrainage" placeholder="Montant mensuel" min="0" step="0.01" />
+            </div>
+
+            <!-- Actions de la modale -->
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary modal-cancel" (click)="closeAddChildModal()">Annuler</button>
+              <button type="submit" class="btn btn-primary" [disabled]="childForm.invalid">Ajouter l'enfant</button>
+            </div>
+          </form>
         </div>
-      </form>
+      </div>
     </div>
-  </div>
   </div>
 </div>

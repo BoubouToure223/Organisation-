@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
+import { Router } from '@angular/router';
 
 interface Child {
   id: string;
@@ -21,21 +22,15 @@ interface Child {
 @Component({
   selector: 'app-enfant',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './enfant.html',
   styleUrls: ['../pages-base.css', './enfant.css']
 })
 export class EnfantComponent implements OnInit {
-  currentFilter: string = 'all';
-  isAddChildModalOpen: boolean = false;
-  childFormData = {
-    name: '',
-    age: null as number | null,
-    grade: '',
-    gender: '',
-    address: ''
-  };
-
+  childForm: FormGroup;
+  isAddChildModalOpen = false;
+  previewImage: string | null = null;
+  currentFilter = 'all';
   children: Child[] = [
     {
       id: '1',
@@ -99,6 +94,27 @@ export class EnfantComponent implements OnInit {
     }
   ];
 
+  constructor(private fb: FormBuilder, private router: Router) {
+    this.childForm = this.fb.group({
+      prenom: ['', Validators.required],
+      nom: ['', Validators.required],
+      dateNaissance: ['', Validators.required],
+      age: ['', [Validators.required, Validators.min(0), Validators.max(18)]],
+      genre: ['', Validators.required],
+      nationalite: [''],
+      niveauScolaire: ['', Validators.required],
+      ecole: [''],
+      classe: [''],
+      performanceScolaire: [''],
+      nomParent: [''],
+      telephone: [''],
+      email: ['', [Validators.email]],
+      situationFamiliale: [''],
+      besoins: this.fb.array([]),
+      montantParrainage: ['', [Validators.min(0)]]
+    });
+  }
+
   ngOnInit(): void {
     this.loadFromStorage();
   }
@@ -114,9 +130,31 @@ export class EnfantComponent implements OnInit {
     }
   }
 
-  setFilter(filter: string): void {
-    this.currentFilter = filter;
-    console.log('Filtre appliqué:', filter);
+  get besoins(): FormArray {
+    return this.childForm.get('besoins') as FormArray;
+  }
+
+  onBesoinsChange(event: any): void {
+    const value = event.target.value;
+    const checked = event.target.checked;
+    if (checked) {
+      this.besoins.push(this.fb.control(value));
+    } else {
+      const index = this.besoins.controls.findIndex(x => x.value === value);
+      this.besoins.removeAt(index);
+    }
+  }
+
+  onFileChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files[0]) {
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = (e: any) => {
+        this.previewImage = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
   }
 
   openAddChildModal(): void {
@@ -125,47 +163,45 @@ export class EnfantComponent implements OnInit {
 
   closeAddChildModal(): void {
     this.isAddChildModalOpen = false;
-    this.resetChildForm();
+    this.childForm.reset();
+    this.previewImage = null;
   }
 
   submitChildForm(): void {
-    if (!this.childFormData.name || !this.childFormData.age || !this.childFormData.grade || !this.childFormData.gender) {
-      alert('Veuillez remplir tous les champs obligatoires.');
-      return;
+    if (this.childForm.valid) {
+      const formValue = this.childForm.value;
+      const newChild: Child = {
+        id: this.generateId(),
+        name: `${formValue.prenom} ${formValue.nom}`,
+        age: formValue.age,
+        grade: formValue.classe || formValue.niveauScolaire,
+        gender: formValue.genre === 'masculin' ? 'Garçon' : 'Fille',
+        birthDate: formValue.dateNaissance,
+        organization: 'Organisation Les Lauriers',
+        address: '',
+        status: 'pending',
+        needs: formValue.besoins,
+        totalExpenses: formValue.montantParrainage || 0,
+        sponsor: null,
+        school: formValue.ecole || 'École Primaire'
+      };
+      this.children.push(newChild);
+      this.saveToStorage();
+      alert(`${newChild.name} a été ajouté avec succès !`);
+      this.closeAddChildModal();
+    } else {
+      alert('Veuillez remplir tous les champs obligatoires ⚠️');
+      this.childForm.markAllAsTouched();
     }
-
-    if (this.childFormData.age < 3 || this.childFormData.age > 18) {
-      alert('L\'âge doit être compris entre 3 et 18 ans.');
-      return;
-    }
-
-    const newChild: Child = {
-      id: this.generateId(),
-      name: this.childFormData.name,
-      age: this.childFormData.age,
-      grade: this.childFormData.grade,
-      gender: this.childFormData.gender,
-      address: this.childFormData.address || '',
-      status: 'pending',
-      totalExpenses: 0,
-      sponsor: null,
-      organization: 'Organisation Les Lauriers',
-      birthDate: new Date().toISOString().split('T')[0],
-      needs: ['Fournitures scolaires'],
-      school: 'École Primaire'
-    };
-
-    this.children.push(newChild);
-    this.saveToStorage();
-    alert(`${newChild.name} a été ajouté avec succès !`);
-    this.closeAddChildModal();
   }
 
   showChildDetails(childId: string): void {
-    const child = this.children.find(c => c.id === childId);
-    if (child) {
-      alert(`Détails de ${child.name}\nÂge: ${child.age} ans\nClasse: ${child.grade}\nStatut: ${child.status === 'sponsored' ? 'Parrainé' : 'En attente'}\nAdresse: ${child.address || 'Non renseignée'}`);
-    }
+    this.router.navigate(['/enfant', childId]);
+  }
+
+  setFilter(filter: string): void {
+    this.currentFilter = filter;
+    console.log('Filtre appliqué:', filter);
   }
 
   private generateId(): string {
@@ -189,15 +225,5 @@ export class EnfantComponent implements OnInit {
     } catch (error) {
       console.error('Erreur lors de la sauvegarde des données:', error);
     }
-  }
-
-  private resetChildForm(): void {
-    this.childFormData = {
-      name: '',
-      age: null,
-      grade: '',
-      gender: '',
-      address: ''
-    };
   }
 }
